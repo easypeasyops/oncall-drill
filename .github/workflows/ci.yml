@@ -74,7 +74,7 @@ jobs:
     uses: easypeasyops/platform/.github/workflows/reusable-python-check.yml@ff9486a014d9f2c3d07d9074854706195002c184 # platform.lock
     with:
       run: ${{ needs.scope.outputs.full == 'true' }}
-      working-directory: apps/python-template
+      working-directory: apps/oncall-drill
       typecheck-paths: app tests
 
   image:
@@ -82,38 +82,8 @@ jobs:
     uses: easypeasyops/platform/.github/workflows/reusable-image.yml@ff9486a014d9f2c3d07d9074854706195002c184 # platform.lock
     with:
       run: ${{ needs.scope.outputs.full == 'true' }}
-      context: apps/python-template
-      smoke-command: apps/python-template/scripts/smoke.sh # reads $IMAGE
-
-  java-check:
-    needs: scope
-    uses: easypeasyops/platform/.github/workflows/reusable-java-check.yml@ff9486a014d9f2c3d07d9074854706195002c184 # platform.lock
-    with:
-      run: ${{ needs.scope.outputs.full == 'true' }}
-      working-directory: apps/java-template
-
-  java-image:
-    needs: scope
-    uses: easypeasyops/platform/.github/workflows/reusable-image.yml@ff9486a014d9f2c3d07d9074854706195002c184 # platform.lock
-    with:
-      run: ${{ needs.scope.outputs.full == 'true' }}
-      context: apps/java-template
-      smoke-command: apps/java-template/scripts/smoke.sh # reads $IMAGE
-
-  rust-check:
-    needs: scope
-    uses: easypeasyops/platform/.github/workflows/reusable-rust-check.yml@ff9486a014d9f2c3d07d9074854706195002c184 # platform.lock
-    with:
-      run: ${{ needs.scope.outputs.full == 'true' }}
-      working-directory: apps/rust-template
-
-  rust-image:
-    needs: scope
-    uses: easypeasyops/platform/.github/workflows/reusable-image.yml@ff9486a014d9f2c3d07d9074854706195002c184 # platform.lock
-    with:
-      run: ${{ needs.scope.outputs.full == 'true' }}
-      context: apps/rust-template
-      smoke-command: apps/rust-template/scripts/smoke.sh # reads $IMAGE
+      context: apps/oncall-drill
+      smoke-command: apps/oncall-drill/scripts/smoke.sh # reads $IMAGE
 
   # Each app's deploy values (apps/<app>/deploy/), rendered for each environment with the
   # platform's service chart as Argo CD will, and schema-checked, with the chart release the
@@ -206,46 +176,20 @@ jobs:
     uses: easypeasyops/platform/.github/workflows/reusable-kind-e2e.yml@ff9486a014d9f2c3d07d9074854706195002c184 # platform.lock
     with:
       run: ${{ needs.scope.outputs.e2e == 'true' }}
-      app: python-template
+      app: oncall-drill
       env: staging
-      context: apps/python-template
+      context: apps/oncall-drill
       chart: ${{ needs.scope.outputs.chart }}
       values-files: >-
-        ${{ !contains(fromJSON(needs.scope.outputs.onboarded), 'python-template') &&
-        'apps/python-template/deploy/service/values.yaml apps/python-template/deploy/envs/staging.yaml' || '' }}
-
-  java-e2e:
-    needs: scope
-    uses: easypeasyops/platform/.github/workflows/reusable-kind-e2e.yml@ff9486a014d9f2c3d07d9074854706195002c184 # platform.lock
-    with:
-      run: ${{ needs.scope.outputs.e2e == 'true' }}
-      app: java-template
-      env: staging
-      context: apps/java-template
-      chart: ${{ needs.scope.outputs.chart }}
-      values-files: >-
-        ${{ !contains(fromJSON(needs.scope.outputs.onboarded), 'java-template') &&
-        'apps/java-template/deploy/service/values.yaml apps/java-template/deploy/envs/staging.yaml' || '' }}
-
-  rust-e2e:
-    needs: scope
-    uses: easypeasyops/platform/.github/workflows/reusable-kind-e2e.yml@ff9486a014d9f2c3d07d9074854706195002c184 # platform.lock
-    with:
-      run: ${{ needs.scope.outputs.e2e == 'true' }}
-      app: rust-template
-      env: staging
-      context: apps/rust-template
-      chart: ${{ needs.scope.outputs.chart }}
-      values-files: >-
-        ${{ !contains(fromJSON(needs.scope.outputs.onboarded), 'rust-template') &&
-        'apps/rust-template/deploy/service/values.yaml apps/rust-template/deploy/envs/staging.yaml' || '' }}
+        ${{ !contains(fromJSON(needs.scope.outputs.onboarded), 'oncall-drill') &&
+        'apps/oncall-drill/deploy/service/values.yaml apps/oncall-drill/deploy/envs/staging.yaml' || '' }}
 
   # The one required check: green only when every job above passed (or was skipped as
   # docs-only by its own input, which still reports success).
   gate:
     name: ci
     if: always()
-    needs: [scope, check, image, e2e, java-check, java-image, java-e2e, rust-check, rust-image, rust-e2e, deploy]
+    needs: [scope, check, image, e2e, deploy]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

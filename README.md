@@ -1,6 +1,6 @@
 # app-template
 
-[![CI](https://github.com/easypeasyops/app-template/actions/workflows/ci.yml/badge.svg)](https://github.com/easypeasyops/app-template/actions/workflows/ci.yml)
+[![CI](https://github.com/easypeasyops/oncall-drill/actions/workflows/ci.yml/badge.svg)](https://github.com/easypeasyops/oncall-drill/actions/workflows/ci.yml)
 
 A minimal service in each language the platform supports, each with everything
 [easypeasyops/platform](https://github.com/easypeasyops/platform)'s app contract needs,
@@ -9,7 +9,7 @@ pieces out of the existing apps.
 
 | Template | Stack | Checked by |
 | --- | --- | --- |
-| `apps/python-template/` | Starlette, uvicorn, prometheus_client, OpenTelemetry; uv | the platform's `reusable-python-check.yml` (ruff, mypy, pytest) |
+| `apps/oncall-drill/` | Starlette, uvicorn, prometheus_client, OpenTelemetry; uv | the platform's `reusable-python-check.yml` (ruff, mypy, pytest) |
 | `apps/java-template/` | Spring Boot 4 on Java 21, Micrometer; Maven wrapper | the platform's `reusable-java-check.yml` (`./mvnw verify`: Spotless, `-Werror`, JUnit, JaCoCo) |
 | `apps/rust-template/` | axum on tokio, prometheus-client; Cargo, `rust-toolchain.toml` | the platform's `reusable-rust-check.yml` (rustfmt, clippy `-D warnings`, tests, cargo-llvm-cov) |
 
@@ -38,19 +38,19 @@ The platform's
 runs these steps, and the platform side, for any of the templates
 (`create <app> --lang python|java|rust`, then `staging` and `prod`). By hand:
 
-1. Create the repo: `gh repo create easypeasyops/<app> --public --template easypeasyops/app-template --clone`.
+1. Create the repo: `gh repo create easypeasyops/<app> --public --template easypeasyops/oncall-drill --clone`.
 2. Keep one template: delete the others' folders, their jobs in `.github/workflows/ci.yml`
    (`check`, `image` and `e2e` are Python's, `java-check`, `java-image` and `java-e2e`
    Java's, `rust-check`, `rust-image` and `rust-e2e` Rust's; take them out of the `ci` gate's `needs` too) and their entries in
    `.github/dependabot.yaml`.
-3. Rename, from the repo's root, with `t` the template you kept (`python-template`,
+3. Rename, from the repo's root, with `t` the template you kept (`oncall-drill`,
    `java-template` or `rust-template`):
 
    ```bash
-   t=python-template
+   t=oncall-drill
    git mv apps/$t apps/<app>
-   git grep -lz -e $t -e easypeasyops/app-template |
-     xargs -0 perl -pi -e "s/$t/<app>/g; s#easypeasyops/app-template#easypeasyops/<app>#g"
+   git grep -lz -e $t -e easypeasyops/oncall-drill |
+     xargs -0 perl -pi -e "s/$t/<app>/g; s#easypeasyops/oncall-drill#easypeasyops/<app>#g"
    [[ -f apps/<app>/uv.lock ]] && (cd apps/<app> && uv lock)
    ```
 
@@ -83,12 +83,12 @@ What the app still decides:
 
 ## Develop
 
-From `apps/python-template`:
+From `apps/oncall-drill`:
 
 ```bash
 uv run pytest                 # tests, with coverage
 uv run ruff check . && uv run mypy app tests
-docker build -t python-template:dev . && scripts/smoke.sh
+docker build -t oncall-drill:dev . && scripts/smoke.sh
 ```
 
 The Python service also sends a span per request (`app/tracing.py`, OpenTelemetry's ASGI
@@ -96,7 +96,7 @@ middleware and its OTLP/HTTP exporter), only when `OTEL_EXPORTER_OTLP_ENDPOINT` 
 values set that variable from the chart's `otel.endpoint`, which the platform fills with its
 collector's address where traces run; elsewhere, and in tests, it sends nothing. A request
 with a W3C `traceparent` header continues that trace. Probes get no span. Find a trace in
-Grafana's Tempo data source by its ID, or by `service.name` `python-template`. Each line
+Grafana's Tempo data source by its ID, or by `service.name` `oncall-drill`. Each line
 logged inside a request's span carries its `trace_id` and `span_id` (`app/logs.py`), so
 Grafana jumps from a span to its lines in VictoriaLogs and back (the platform's RUNBOOK,
 Follow one request).
