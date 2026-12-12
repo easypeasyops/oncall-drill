@@ -38,12 +38,7 @@ LATENCY = Histogram("http_request_duration_seconds", "Time to answer", ["method"
 
 
 async def hello(request: Request) -> Response:
-    # The on-call drill's bad release (platform PT-232): without GREETING, which staging
-    # doesn't set, / answers 500, so a canary of this release fails its analysis.
-    greeting = os.environ.get("GREETING")
-    if not greeting:
-        return JSONResponse({"error": "GREETING is not set"}, status_code=500)
-    return JSONResponse({"hello": greeting})
+    return JSONResponse({"hello": "world"})
 
 
 async def healthz(request: Request) -> Response:
