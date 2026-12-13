@@ -3,7 +3,7 @@
 # deploy. The digest is in the release's notes.
 environment: staging
 image:
-  digest: sha256:406ffcd25cd6e6d78d46a49a6cd8ccf35d939adb6848fba9197318792b3ef0e8
+  digest: sha256:891b1ae4909bcd336ae7801642112f3b16b920bae54c289474f5fc3c5013a0ac # oncall-drill/v0.2.0, drill
 gateway:
   hostnames: ["staging.oncall-drill.localhost"]
 canary:
