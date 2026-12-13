@@ -3,6 +3,6 @@
 # deploy. The digest is in the release's notes.
 environment: staging
 image:
-  digest: sha256:406ffcd25cd6e6d78d46a49a6cd8ccf35d939adb6848fba9197318792b3ef0e8
+  digest: sha256:d7f759d27c0dfc5614c734bc2300c0b936e303ac404c69b996c33583c01ee94c # drill: arm64
 gateway:
   hostnames: ["staging.oncall-drill.localhost"]
