@@ -6,3 +6,14 @@ image:
   digest: sha256:406ffcd25cd6e6d78d46a49a6cd8ccf35d939adb6848fba9197318792b3ef0e8
 gateway:
   hostnames: ["staging.oncall-drill.localhost"]
+# PT-231's staged failure (platform PT-231): METRICS_PORT on the app's own port 8000, so the
+# app binds its metrics server there and uvicorn can't bind: the new pod never gets ready.
+# Reverted by the next PR.
+env:
+  - { name: METRICS_PORT, value: "8000" }
+  - name: OTEL_EXPORTER_OTLP_ENDPOINT
+    value: "{{ .Values.otel.endpoint }}"
+    when: "{{ .Values.otel.endpoint }}"
+  - name: OTEL_RESOURCE_ATTRIBUTES
+    value: "deployment.environment.name={{ .Values.environment | default .Release.Namespace }}"
+    when: "{{ .Values.otel.endpoint }}"
