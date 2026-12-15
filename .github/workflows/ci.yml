@@ -71,7 +71,7 @@ jobs:
   # (scripts/check-platform-lock.sh keeps them equal; Renovate moves them together).
   check:
     needs: scope
-    uses: easypeasyops/platform/.github/workflows/reusable-python-check.yml@23cdc73811e06eb504929605a1ffbc72ee97754a # platform.lock
+    uses: easypeasyops/platform/.github/workflows/reusable-python-check.yml@806c3ff33c008c0d83cfdc4fc0d36b5b90990c21 # platform.lock
     with:
       run: ${{ needs.scope.outputs.full == 'true' }}
       working-directory: apps/oncall-drill
@@ -79,7 +79,7 @@ jobs:
 
   image:
     needs: scope
-    uses: easypeasyops/platform/.github/workflows/reusable-image.yml@23cdc73811e06eb504929605a1ffbc72ee97754a # platform.lock
+    uses: easypeasyops/platform/.github/workflows/reusable-image.yml@806c3ff33c008c0d83cfdc4fc0d36b5b90990c21 # platform.lock
     with:
       run: ${{ needs.scope.outputs.full == 'true' }}
       context: apps/oncall-drill
@@ -112,7 +112,7 @@ jobs:
         if: needs.scope.outputs.full == 'true'
         with:
           repository: easypeasyops/platform
-          ref: 23cdc73811e06eb504929605a1ffbc72ee97754a # platform.lock
+          ref: 806c3ff33c008c0d83cfdc4fc0d36b5b90990c21 # platform.lock
           path: platform
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
@@ -173,7 +173,7 @@ jobs:
 
   e2e:
     needs: scope
-    uses: easypeasyops/platform/.github/workflows/reusable-kind-e2e.yml@23cdc73811e06eb504929605a1ffbc72ee97754a # platform.lock
+    uses: easypeasyops/platform/.github/workflows/reusable-kind-e2e.yml@806c3ff33c008c0d83cfdc4fc0d36b5b90990c21 # platform.lock
     with:
       run: ${{ needs.scope.outputs.e2e == 'true' }}
       app: oncall-drill
