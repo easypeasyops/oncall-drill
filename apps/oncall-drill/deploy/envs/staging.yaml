@@ -6,5 +6,3 @@ image:
   digest: sha256:406ffcd25cd6e6d78d46a49a6cd8ccf35d939adb6848fba9197318792b3ef0e8
 gateway:
   hostnames: ["staging.oncall-drill.localhost"]
-canary:
-  enabled: true
